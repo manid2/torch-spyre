@@ -130,6 +130,7 @@ from .dump_cost_model import dump_cost_model
 from . import cost_model_pass as cost_model_pass_module
 from .cost_model_pass import CostReport, cost_model_pass
 from .split_multi_ops import split_multi_ops
+from .ea_shuffle_optimize import optimize_shuffling
 from .element_arrangement import (
     insert_ea_shuffle,
     validate_ops,
@@ -453,6 +454,18 @@ def _maybe_scratchpad_planning(graph: GraphLowering) -> None:
     scratchpad_planning(graph, lx_relayout_plans=plans)
 
 
+def _maybe_optimize_shuffling(graph: GraphLowering) -> None:
+    """Run the EA-shuffle optimizer when config.optimize_shuffling is on.
+
+    Checked at call time (not when the pass list is built) so a config.patch
+    can toggle it per compile; tools/frontend_timing/bench_ea_shuffle.py
+    interleaves baseline and optimized compiles that way.
+    """
+    if not config.optimize_shuffling:
+        return
+    optimize_shuffling(graph)
+
+
 def _log_after_pass(graph: GraphLowering, pass_name: str) -> None:
     """The per-pass IR dump (``SPYRE_LOG_PASSES``), of the real nested list.
 
@@ -635,6 +648,10 @@ class CustomPreSchedulingPasses:
             insert_restickify,
             # Insert shuffle nodes to apply or restore element arrangement.
             insert_ea_shuffle,
+            # Remove, merge or cheapen those shuffles (flag-gated experiment;
+            # reads config at call time so config.patch can toggle it per
+            # compile, which the A/B benchmark relies on).
+            _maybe_optimize_shuffling,
             validate_no_restickify_on_mutation_targets,
             enforce_indirect_access_layout,
             reorder_nonstick_dims_mutation,
