@@ -121,7 +121,7 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         "--prompt-tokens",
         type=int,
         default=512,
-        help="approximate prompt length in tokens (default: %(default)s)",
+        help="exact prompt length in tokens (default: %(default)s)",
     )
     parser.add_argument(
         "--decode-tokens",
@@ -163,11 +163,23 @@ def _patch_conversions_to_cpu() -> None:
     )
 
 
-def _build_prompts(args: argparse.Namespace) -> list[str]:
-    """Deterministic prompts of roughly --prompt-tokens tokens each."""
-    reps = max(1, args.prompt_tokens // len(_PROMPT_WORDS.split()))
-    text = (_PROMPT_WORDS + " ") * reps
-    return [text] * args.num_prompts
+def _build_prompts(args: argparse.Namespace, tokenizer: Any) -> list[dict[str, Any]]:
+    """Deterministic token-id prompts of exactly ``--prompt-tokens`` tokens.
+
+    The prompt repeats ``_PROMPT_WORDS`` enough times that the tokenized text
+    is at least the target length, then trims the token ids to exactly that
+    length. Exact lengths matter: the sweep labels runs by context length,
+    and a word-count approximation overshoots (75 reps of the 27-word
+    sentence is 2241 tokens, not 2048 -- enough to exceed max_model_len and
+    fail validation). Passing token ids (vLLM's TokensPrompt) keeps the
+    tokenizer out of the measurement entirely.
+    """
+    ids: list[int] = []
+    reps = 1
+    while len(ids) < args.prompt_tokens:
+        ids = tokenizer.encode((_PROMPT_WORDS + " ") * reps)
+        reps += 1
+    return [{"prompt_token_ids": ids[: args.prompt_tokens]}] * args.num_prompts
 
 
 def _timed_generate(llm: Any, prompts: list[str], sampling: Any) -> tuple[float, Any]:
@@ -185,13 +197,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.arm == "cpu":
         _patch_conversions_to_cpu()
 
+    from transformers import AutoTokenizer
     from vllm import LLM, SamplingParams
 
-    prompts = _build_prompts(args)
+    tokenizer = AutoTokenizer.from_pretrained(args.model)
+    prompts = _build_prompts(args, tokenizer)
     print(f"arm      : {args.arm}")
     print(f"model    : {args.model}")
     print(
-        f"prompts  : {args.num_prompts} x ~{args.prompt_tokens} tokens,"
+        f"prompts  : {args.num_prompts} x {args.prompt_tokens} tokens"
         f" decode run {args.decode_tokens} tokens/prompt"
     )
 

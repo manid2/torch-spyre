@@ -216,7 +216,7 @@ def _collate(args: argparse.Namespace) -> int:
         "# Conversion A/B by context length (B=1, spyre-inference)",
         "",
         f"- model: `{args.model}`",
-        f"- contexts: {args.contexts} tokens (approximate prompt lengths)",
+        f"- contexts: {args.contexts} tokens (exact prompt lengths)",
         f"- decode budget: {args.decode_tokens} tokens/prompt",
         f"- arms: {arms} (`cpu` = fp16/bf16 <-> fp32 conversions fall back"
         " to the host; `device` = on-device conversions)",
