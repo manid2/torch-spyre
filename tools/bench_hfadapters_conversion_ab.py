@@ -28,11 +28,27 @@ RMSNorm on device) and times prefill and decode, twice:
   takes the pre-epic ``spyre::to_dtype_cpu`` fallback (device -> CPU ->
   convert -> device).
 - ``--arm noshuffle`` (diagnostic): on-device conversions with the
-  ``insert_ea_shuffle`` pass replaced by a name-preserving no-op, so mixed-EA
-  ops compile without their shuffle kernels. TIMING ONLY: without the
-  shuffles the mixed-EA ops read mismatched element orders, so generated
-  values are wrong -- this arm isolates what the inserted shuffles cost at
-  runtime, it is not a runnable configuration.
+  ``insert_ea_shuffle`` pass replaced by a name-preserving no-op and
+  ``optimize_shuffling`` forced off. TIMING ONLY: without the shuffles the
+  mixed-EA operands (case 3.3 of ``_resolve_pointwise_ea``) read mismatched
+  element orders, so the generated values are wrong -- this arm isolates
+  what the inserted shuffles cost at runtime, it is not a runnable
+  configuration. ``insert_staggered_ea_padding`` stays on: it only pads
+  input shapes for staggered layouts and carries no EA-mixing semantics.
+  Every arm records its generated token ids, so the arms' outputs can be
+  compared after the fact (the correct arms should agree; noshuffle is
+  expected to differ).
+- ``--arm optimized``: the device arm plus the flag-gated
+  ``optimize_shuffling`` pass, which removes, merges or cheapens the shuffles
+  ``insert_ea_shuffle`` inserted. ``--techniques dead,noop,...`` restricts it
+  to a subset of its rewrites (one at a time, to attribute the benefit);
+  without the flag all techniques run. Values stay correct in every
+  configuration of this arm.
+
+Every arm except ``noshuffle`` also counts, across the process's compiles,
+the shuffles ``insert_ea_shuffle`` inserts; the ``optimized`` arm additionally
+reports the rewrites ``optimize_shuffling`` performed (per technique, with the
+shuffled device bytes) and the shuffles it left in place.
 
 The measurement scopes type conversions to the fp16/bf16 <-> fp32 pairs only
 (the pairs the cpu-arm patch rejects); integer and bool conversions, where
@@ -64,6 +80,8 @@ torch_spyre and the hf-adapters checkout importable):
 
     python3 tools/bench_hfadapters_conversion_ab.py --arm device --out /tmp/dev.json
     python3 tools/bench_hfadapters_conversion_ab.py --arm cpu --out /tmp/cpu.json
+    python3 tools/bench_hfadapters_conversion_ab.py --arm optimized \\
+        --techniques dead --out /tmp/opt-dead.json
 """
 
 from __future__ import annotations
@@ -82,6 +100,21 @@ _PROMPT_WORDS = (
     "behind the hills and the river keeps flowing toward the distant sea."
 )
 
+#: Techniques ``--arm optimized --techniques`` accepts. Keep in sync with
+#: TECHNIQUES in torch_spyre/_inductor/ea_shuffle_optimize.py (not imported
+#: here: argument parsing runs before torch is imported).
+_TECHNIQUES = ("dead", "noop", "chain", "duplicate", "cast_sinkable")
+
+
+def _parse_techniques(value: str) -> list[str]:
+    names = [t.strip() for t in value.split(",") if t.strip()]
+    unknown = [t for t in names if t not in _TECHNIQUES]
+    if unknown:
+        raise argparse.ArgumentTypeError(
+            f"unknown technique(s) {unknown}; choose from {list(_TECHNIQUES)}"
+        )
+    return names
+
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -96,11 +129,20 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--arm",
-        choices=("device", "cpu", "noshuffle"),
+        choices=("device", "cpu", "noshuffle", "optimized"),
         required=True,
         help="device: on-device conversions (after #2971); cpu: conversions"
         " fall back to the host (before); noshuffle: on-device conversions"
-        " without EA shuffle insertion (timing diagnostic, values wrong)",
+        " without EA shuffle insertion (timing diagnostic, values wrong);"
+        " optimized: device arm plus the optimize_shuffling pass",
+    )
+    parser.add_argument(
+        "--techniques",
+        type=_parse_techniques,
+        default=None,
+        help="comma-separated subset of the optimizer's rewrites to enable"
+        f" with --arm optimized (one of {list(_TECHNIQUES)}; default: all)",
+        metavar="T1,T2",
     )
     parser.add_argument(
         "--num-prompts", type=int, default=4, help="default: %(default)s"
@@ -148,7 +190,7 @@ def _patch_conversions_to_cpu() -> None:
     )
 
 
-def _prepare_env() -> None:
+def _prepare_env(args: argparse.Namespace) -> None:
     """Normalize import-time-read env vars. Must run before any torch import."""
     changes = []
 
@@ -161,34 +203,124 @@ def _prepare_env() -> None:
     # cache would reuse the other arm's compiled code and bypass the patch.
     set_var("TORCHINDUCTOR_FORCE_DISABLE_CACHES", "1")
     set_var("TORCHINDUCTOR_COMPILE_THREADS", "1")
+    if args.arm == "noshuffle":
+        # Belt and braces (the default is off): the diagnostic arm must not
+        # run the optimizer either.
+        set_var("TORCH_SPYRE_OPTIMIZE_SHUFFLING", "0")
     if changes:
         print("env      : " + ", ".join(changes) + " (set before torch import)")
 
 
-def _disable_ea_shuffle_pass() -> str:
+def _disable_ea_passes() -> list[str]:
     """Replace ``insert_ea_shuffle`` with a name-preserving no-op.
 
-    Copied from ``tools/frontend_timing/bench_ea_shuffle.py``. Must run before
-    the first compile builds the pass list, so before the model loads. Without
+    The mechanism is ``tools/frontend_timing/bench_ea_shuffle.py
+    --disable-pass``: ``CustomPreSchedulingPasses`` builds its pass list from
+    these module globals when the first compile instantiates it, so swapping
+    them before the model loads keeps every other number comparable. Without
     the inserted shuffles, mixed-EA ops read mismatched element orders: the
     generated values are wrong, only the timings are meaningful.
+
+    ``insert_staggered_ea_padding`` is deliberately NOT disabled: it only
+    pads input shapes for staggered layouts and has no EA-mixing semantics.
     """
     from torch_spyre._inductor import passes as spyre_passes
 
-    original = spyre_passes.insert_ea_shuffle
+    disabled = []
+    for name in ("insert_ea_shuffle",):
+        original = getattr(spyre_passes, name)
 
-    def _disabled_ea_shuffle(graph: Any) -> None:
-        return None
+        def _noop(graph: Any, _original=original) -> None:
+            return None
 
-    _disabled_ea_shuffle.__name__ = original.__name__
-    _disabled_ea_shuffle.__doc__ = "no-op stand-in for insert_ea_shuffle"
-    spyre_passes.insert_ea_shuffle = _disabled_ea_shuffle
-    return f"{original.__module__}.{original.__name__}"
+        _noop.__name__ = original.__name__
+        _noop.__doc__ = f"no-op stand-in for {name}"
+        setattr(spyre_passes, name, _noop)
+        disabled.append(f"{original.__module__}.{original.__name__}")
+    return disabled
+
+
+def _instrument_ea_shuffle_passes() -> dict[str, Any]:
+    """Count, across every compile of this process, the shuffles
+    ``insert_ea_shuffle`` inserts and the rewrites ``optimize_shuffling``
+    performs.
+
+    Both counters wrap the pass functions in
+    ``torch_spyre._inductor.passes``'s namespace -- the pass list calls them
+    through those module globals at call time, the same rebinding
+    ``_disable_ea_passes`` relies on. ``optimize_shuffling`` only runs
+    when ``config.optimize_shuffling`` is on, so its counters stay None in an
+    arm that leaves it off.
+
+    Must run before the first compile builds the pass list, so before the
+    model loads.
+    """
+    from torch_spyre._inductor import ea_shuffle_optimize as ea_opt
+    from torch_spyre._inductor import passes as spyre_passes
+
+    stats: dict[str, Any] = {
+        "compiles": 0,
+        "shuffles_inserted": 0,
+        "shuffles_remaining": None,
+        "rewrites_by_technique": {},
+        "rewrite_bytes": 0,
+    }
+
+    orig_insert = spyre_passes.insert_ea_shuffle
+
+    def _counting_insert(graph: Any) -> None:
+        orig_insert(graph)
+        stats["compiles"] += 1
+        stats["shuffles_inserted"] += sum(
+            1 for op in graph.operations if getattr(op, "ea_shuffle", False)
+        )
+
+    _counting_insert.__name__ = orig_insert.__name__
+    _counting_insert.__doc__ = "counting stand-in for insert_ea_shuffle"
+    spyre_passes.insert_ea_shuffle = _counting_insert
+
+    orig_opt = spyre_passes.optimize_shuffling
+
+    def _counting_opt(graph: Any) -> None:
+        orig_opt(graph)
+        # LAST_REWRITES/LAST_REMAINING describe only this last compile, so
+        # they are folded into the totals here after every call.
+        stats["shuffles_remaining"] = (stats["shuffles_remaining"] or 0) + (
+            ea_opt.LAST_REMAINING
+        )
+        for rewrite in ea_opt.LAST_REWRITES:
+            technique = rewrite["technique"]
+            stats["rewrites_by_technique"][technique] = (
+                stats["rewrites_by_technique"].get(technique, 0) + 1
+            )
+            stats["rewrite_bytes"] += rewrite["bytes"]
+
+    _counting_opt.__name__ = orig_opt.__name__
+    _counting_opt.__doc__ = "counting stand-in for optimize_shuffling"
+    spyre_passes.optimize_shuffling = _counting_opt
+    return stats
+
+
+def _enable_shuffle_optimization(techniques: list[str] | None) -> None:
+    """Turn on the optimize_shuffling pass for every compile of this process.
+
+    Config attributes are set (not env vars) because the config module has
+    already been imported; both are read at call time by the pass gate, so
+    this works for hf-adapters' load-time compiles.
+    """
+    from torch_spyre._inductor import config as spyre_config
+
+    spyre_config.optimize_shuffling = True
+    if techniques is not None:
+        spyre_config.optimize_shuffling_techniques = list(techniques)
+        print(f"pass     : optimize_shuffling ON, techniques={techniques}")
+    else:
+        print("pass     : optimize_shuffling ON, all techniques")
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(argv)
-    _prepare_env()
+    _prepare_env(args)
     os.environ.setdefault("HF_HUB_CACHE", "/home/manid2/hub")
 
     import warnings
@@ -198,13 +330,18 @@ def main(argv: list[str] | None = None) -> int:
     torch.manual_seed(args.seed)
     if args.arm == "cpu":
         _patch_conversions_to_cpu()
+    stats: dict[str, Any] | None = None
     if args.arm == "noshuffle":
-        disabled = _disable_ea_shuffle_pass()
-        print(f"pass     : insert_ea_shuffle DISABLED (no-op in place of {disabled})")
+        for disabled in _disable_ea_passes():
+            print(f"pass     : {disabled} DISABLED (no-op in place)")
         print(
-            "           TIMING DIAGNOSTIC: generated values are wrong without"
-            " the shuffles"
+            "           optimize_shuffling forced off; TIMING DIAGNOSTIC:"
+            " generated values are wrong without the shuffles"
         )
+    else:
+        stats = _instrument_ea_shuffle_passes()
+        if args.arm == "optimized":
+            _enable_shuffle_optimization(args.techniques)
 
     from hf_adapters import AutoSpyreModelForCausalLM, encode_prompts
     from hf_adapters.auto_spyre_model import dtype_for_model_path
@@ -234,14 +371,16 @@ def main(argv: list[str] | None = None) -> int:
         model = AutoSpyreModelForCausalLM.from_pretrained(args.model, dtype=dtype)
         build_s = time.perf_counter() - t0
 
-        def timed_generate(max_new_tokens: int) -> float:
+        def timed_generate(max_new_tokens: int) -> tuple[float, Any]:
             synchronize()
             t = time.perf_counter()
-            model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False)
+            sequences = model.generate(
+                **encoded, max_new_tokens=max_new_tokens, do_sample=False
+            )
             synchronize()
-            return time.perf_counter() - t
+            return time.perf_counter() - t, sequences
 
-        warmup_s = timed_generate(1)
+        warmup_s, _ = timed_generate(1)
     fallback_warnings = sum(
         1 for w in caught if issubclass(w.category, FallbackWarning)
     )
@@ -249,16 +388,36 @@ def main(argv: list[str] | None = None) -> int:
     print(f"warmup   : {warmup_s:.2f} s (untimed)")
     print(f"fallback : {fallback_warnings} FallbackWarning(s) during load + warmup")
 
-    prefill_s = timed_generate(1)
+    prefill_s, _ = timed_generate(1)
     print(f"prefill  : {prefill_s:.2f} s ({args.num_prompts} prompts)")
 
-    total_s = timed_generate(args.decode_tokens)
+    total_s, sequences = timed_generate(args.decode_tokens)
     decode_s = total_s - prefill_s
+    # Generated tokens only (drop the prompt prefix), for cross-arm
+    # comparison: the correct arms should agree, noshuffle is expected to
+    # differ. Greedy decoding; SEN169-vs-IEEE rounding can still flip a token
+    # between the device and cpu arms, so compare as "mostly equal", not
+    # exact.
+    in_width = encoded["input_ids"].shape[1]
+    gen_token_ids = sequences[:, in_width:].tolist()
     gen_tokens = args.num_prompts * args.decode_tokens
     print(
         f"total    : {total_s:.2f} s | decode ~{decode_s:.2f} s"
         f" | {gen_tokens} tokens | {gen_tokens / decode_s:.2f} tok/s decode"
     )
+    if stats is not None:
+        rewrites = sum(stats["rewrites_by_technique"].values())
+        line = (
+            f"shuffles : {stats['shuffles_inserted']} inserted across"
+            f" {stats['compiles']} compiles"
+        )
+        if args.arm == "optimized":
+            line += (
+                f", {stats['shuffles_remaining']} remaining after {rewrites}"
+                f" rewrite(s) {stats['rewrites_by_technique']}"
+                f" ({stats['rewrite_bytes']} device bytes shuffled by removed ops)"
+            )
+        print(line)
 
     payload = {
         "meta": {
@@ -270,6 +429,7 @@ def main(argv: list[str] | None = None) -> int:
             "decode_tokens": args.decode_tokens,
             "dtype": str(dtype),
             "torch_version": torch.__version__,
+            "techniques": args.techniques,
         },
         "build_s": build_s,
         "warmup_s": warmup_s,
@@ -279,6 +439,12 @@ def main(argv: list[str] | None = None) -> int:
         "decode_s": decode_s,
         "generated_tokens": gen_tokens,
         "decode_tokens_per_s": gen_tokens / decode_s if decode_s > 0 else None,
+        "generated_token_ids": gen_token_ids,
+        "compiles": stats["compiles"] if stats else None,
+        "shuffles_inserted": stats["shuffles_inserted"] if stats else None,
+        "shuffles_remaining": stats["shuffles_remaining"] if stats else None,
+        "rewrites_by_technique": stats["rewrites_by_technique"] if stats else None,
+        "rewrite_bytes": stats["rewrite_bytes"] if stats else None,
     }
     args.out.write_text(json.dumps(payload, indent=2) + "\n")
     print(f"results  : {args.out}")

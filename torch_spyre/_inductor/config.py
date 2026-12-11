@@ -383,6 +383,19 @@ optimize_shuffling: bool = os.getenv("TORCH_SPYRE_OPTIMIZE_SHUFFLING", "0").lowe
     "yes",
 )
 
+# Which of the optimizer's rewrites may run when optimize_shuffling is on:
+# a comma-separated subset of dead, noop, chain, duplicate, cast_sinkable.
+# Unset/empty means all of them. Read at call time (like optimize_shuffling)
+# so a config.patch or a benchmark script can toggle it per compile; used to
+# attribute the pass's benefit to one technique at a time
+# (tools/bench_hfadapters_conversion_ab.py --arm optimized --techniques).
+_techniques_env = os.getenv("TORCH_SPYRE_OPTIMIZE_SHUFFLING_TECHNIQUES", "")
+optimize_shuffling_techniques: list[str] | None = (
+    None
+    if not _techniques_env.strip()
+    else [t.strip() for t in _techniques_env.split(",") if t.strip()]
+)
+
 # Predicted-runtime reporting from the analytical cost model (cost_model.py,
 # cost_model_pass.py).  NOT related to work_division.cost_model_matmul_division,
 # which is a separate model used to choose a matmul work division.

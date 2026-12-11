@@ -29,7 +29,11 @@ every layout read goes through the committed-layout helpers of
 ``redirect_computed_buffer_reads`` alone. Gated by
 ``config.optimize_shuffling`` (``TORCH_SPYRE_OPTIMIZE_SHUFFLING``) while its
 benefit is being measured (``tools/frontend_timing/bench_ea_shuffle.py
---optimize-shuffling``).
+--optimize-shuffling``). ``config.optimize_shuffling_techniques``
+(``TORCH_SPYRE_OPTIMIZE_SHUFFLING_TECHNIQUES``) restricts the run to a subset
+of the techniques -- read at call time so a benchmark can measure them one at
+a time (``tools/bench_hfadapters_conversion_ab.py --arm optimized
+--techniques dead``).
 
 Implemented techniques, in the order they are tried:
 
@@ -91,6 +95,7 @@ from torch_spyre._C import (
     get_device_size_in_bytes,
 )
 
+from . import config
 from .constants import STAGGERED_EAS
 from .dtype_ops import DtypeOpTable
 from .element_arrangement import _insert_shuffle_op, _memory_reads
@@ -103,6 +108,25 @@ from .pass_utils import redirect_computed_buffer_reads
 logger = get_inductor_logger("ea_shuffle_optimize")
 
 _PASS_NAME = "optimize_shuffling"
+
+#: Every technique the pass implements, by the name used in
+#: ``config.optimize_shuffling_techniques`` and in ``LAST_REWRITES`` entries.
+TECHNIQUES = ("dead", "noop", "chain", "duplicate", "cast_sinkable")
+
+
+def _enabled_techniques() -> set[str]:
+    """Techniques this compile may use (read at call time; see config).
+
+    ``config.optimize_shuffling_techniques`` restricts the pass to a subset --
+    used to attribute its benefit to one technique at a time. Unknown names are
+    ignored, and an empty selection disables every rewrite (the pass then only
+    counts the shuffles it leaves in place).
+    """
+    names = config.optimize_shuffling_techniques
+    if not names:
+        return set(TECHNIQUES)
+    return set(names) & set(TECHNIQUES)
+
 
 #: Rewrites of the last ``optimize_shuffling`` run, one dict per rewrite:
 #: ``technique`` (dead/noop/chain/duplicate/cast_sinkable), ``shuffle`` and
@@ -224,8 +248,15 @@ def _remove_shuffle(graph: GraphLowering, op) -> None:
     remove_op(graph.operations, op)
 
 
-def _try_drop_shuffle(graph: GraphLowering, op, outputs: set[str]) -> str | None:
-    """Techniques 1-3: remove a dead, no-op or collapsible shuffle."""
+def _try_drop_shuffle(
+    graph: GraphLowering, op, outputs: set[str], enabled: set[str]
+) -> str | None:
+    """Techniques 1-3: remove a dead, no-op or collapsible shuffle.
+
+    Each technique is tried only when its name is in ``enabled`` (see
+    ``_enabled_techniques``), so a restricted run can measure them one at a
+    time. They share the shuffle's source/layout lookups.
+    """
     name = op.get_name()
     src_name = _shuffle_source(op)
     out_stl = _stl_of(graph, name)
@@ -236,7 +267,7 @@ def _try_drop_shuffle(graph: GraphLowering, op, outputs: set[str]) -> str | None
     readers = _reader_ops(graph, name)
 
     # 1. Dead shuffle: nothing reads it and it is not a graph output.
-    if not readers and name not in outputs:
+    if "dead" in enabled and not readers and name not in outputs:
         _remove_shuffle(graph, op)
         _record("dead", name, src_name, out_stl)
         return "dead"
@@ -244,7 +275,8 @@ def _try_drop_shuffle(graph: GraphLowering, op, outputs: set[str]) -> str | None
     # 2. No-op shuffle: the source already has the target arrangement and the
     #    same device geometry, so the copy moves nothing.
     if (
-        name not in outputs
+        "noop" in enabled
+        and name not in outputs
         and src_stl is not None
         and _stl_key(src_stl) == _stl_key(out_stl)
         and _can_redirect_readers(readers)
@@ -257,7 +289,8 @@ def _try_drop_shuffle(graph: GraphLowering, op, outputs: set[str]) -> str | None
     # 3. Shuffle of a shuffle: ``A -S1-> B -S2-> C`` becomes ``A -S2-> C``. If
     #    A already has C's arrangement the pair cancels and C's readers read A.
     if (
-        src is not None
+        "chain" in enabled
+        and src is not None
         and getattr(src, "ea_shuffle", False)
         and src_name not in outputs
         and _can_redirect_readers([op])
@@ -422,6 +455,7 @@ def optimize_shuffling(graph: GraphLowering) -> None:
 
 def _optimize_shuffling(graph: GraphLowering) -> None:
     outputs = set(graph.get_output_names())
+    enabled = _enabled_techniques()
     # Every successful rewrite removes at least one operation or one shuffle
     # candidate, so this loop is bounded.
     for _ in range(len(graph.operations) + 1):
@@ -430,12 +464,13 @@ def _optimize_shuffling(graph: GraphLowering) -> None:
             return
         changed = False
         for op in shuffles:
-            if _try_drop_shuffle(graph, op, outputs) is not None or (
-                _try_sink_shuffle_through_cast(graph, op, outputs) is not None
+            if _try_drop_shuffle(graph, op, outputs, enabled) is not None or (
+                "cast_sinkable" in enabled
+                and _try_sink_shuffle_through_cast(graph, op, outputs) is not None
             ):
                 changed = True
                 break
-        if not changed:
+        if not changed and "duplicate" in enabled:
             changed = _try_merge_duplicates(graph, shuffles, outputs) is not None
         if not changed:
             return

@@ -111,13 +111,13 @@ class _ShuffleRecorder(CustomPreSchedulingPasses):
         return wrapped
 
 
-def _run_recording(fn, *args):
+def _run_recording(fn, *args, extra_config: dict | None = None):
     """Compile ``fn`` and return ``(result, before, after)`` shuffle source dtypes."""
     _ShuffleRecorder.records = {}
     torch.compiler.reset()
     with (
         inductor_config.patch(force_disable_caches=True),
-        config.patch({"optimize_shuffling": True}),
+        config.patch({"optimize_shuffling": True, **(extra_config or {})}),
         patch.object(passes, "CustomPreSchedulingPasses", _ShuffleRecorder),
     ):
         result = torch.compile(fn)(*args)
@@ -183,6 +183,32 @@ class TestEAShuffleOptimize:
         # After: the fp16 input is shuffled and the cast itself restores STANDARD.
         assert before == [torch.float32]
         assert after == [torch.float16]
+        assert_ea(result, EA.STANDARD)
+        assert_val(fn, (x, y), result, rtol=1e-2, atol=1e-2)
+
+    def test_technique_gating_leaves_excluded_rewrites_alone(self):
+        """A technique set without cast_sinkable must not sink the shuffle.
+
+        Same program as test_shuffle_sinks_through_upcast; only the enabled
+        techniques differ, so the shuffle stays on the wide fp32 side.
+        """
+
+        def fn(x, y):
+            return (x.to(torch.float32) + y) * 2.0
+
+        x = cached_randn(self.SHAPE, dtype=torch.float16)
+        y = cached_randn(self.SHAPE, dtype=torch.float32)
+
+        result, before, after = _run_recording(
+            fn,
+            x.to(DEVICE_NAME),
+            y.to(DEVICE_NAME),
+            extra_config={"optimize_shuffling_techniques": ["dead", "noop"]},
+        )
+
+        assert before == [torch.float32]
+        # cast_sinkable is excluded, so nothing rewrites this shuffle.
+        assert after == [torch.float32]
         assert_ea(result, EA.STANDARD)
         assert_val(fn, (x, y), result, rtol=1e-2, atol=1e-2)
 
