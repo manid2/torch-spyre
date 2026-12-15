@@ -1,0 +1,3071 @@
+{
+ "pattern_definitions": [
+  {
+   "name": "gemma_scale",
+   "strength": "strong",
+   "description": "Gemma-style `(1 + weight.float())` full-hidden fp32 scale meeting an upcast activation"
+  },
+  {
+   "name": "norm_weight_float",
+   "strength": "strong",
+   "description": "multiply by full-hidden `weight.float()` (parameter upcast, folded to STANDARD fp32)"
+  },
+  {
+   "name": "param_float_operand",
+   "strength": "medium",
+   "description": "pointwise with another parameter-derived fp32 operand"
+  },
+  {
+   "name": "qk_norm_upcast",
+   "strength": "medium",
+   "description": "fp32 upcast of an attention/hidden activation (QK-norm, score upcast)"
+  },
+  {
+   "name": "act_upcast",
+   "strength": "weak",
+   "description": "generic `.float()` upcast of an activation"
+  },
+  {
+   "name": "rope_fp32_mul",
+   "strength": "weak",
+   "description": "rotary cos/sin multiply (fp32 tables vs fp16 q/k, dtype-dependent)"
+  }
+ ],
+ "families": {
+  "afmoe": {
+   "file": "modeling_afmoe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     255,
+     256
+    ]
+   },
+   "norm_class": true
+  },
+  "apertus": {
+   "file": "modeling_apertus.py",
+   "hits": {
+    "rope_fp32_mul": [
+     154,
+     155
+    ]
+   },
+   "norm_class": true
+  },
+  "apertus1p5": {
+   "file": "modeling_apertus1p5.py",
+   "hits": {
+    "rope_fp32_mul": [
+     426,
+     427
+    ]
+   },
+   "norm_class": true
+  },
+  "arcee": {
+   "file": "modeling_arcee.py",
+   "hits": {
+    "rope_fp32_mul": [
+     159,
+     160
+    ]
+   },
+   "norm_class": true
+  },
+  "aria": {
+   "file": "modeling_aria.py",
+   "hits": {
+    "rope_fp32_mul": [
+     365,
+     366
+    ]
+   },
+   "norm_class": true
+  },
+  "axk1": {
+   "file": "modeling_axk1.py",
+   "hits": {
+    "rope_fp32_mul": [
+     307,
+     308
+    ]
+   },
+   "norm_class": true
+  },
+  "axk2": {
+   "file": "modeling_axk2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     369,
+     369
+    ],
+    "rope_fp32_mul": [
+     177,
+     178
+    ]
+   },
+   "norm_class": true
+  },
+  "bamba": {
+   "file": "modeling_bamba.py",
+   "hits": {
+    "qk_norm_upcast": [
+     520
+    ],
+    "act_upcast": [
+     520
+    ]
+   },
+   "norm_class": true
+  },
+  "beam": {
+   "file": "modeling_beam.py",
+   "hits": {
+    "qk_norm_upcast": [
+     254,
+     354
+    ],
+    "act_upcast": [
+     354
+    ],
+    "rope_fp32_mul": [
+     157,
+     158
+    ]
+   },
+   "norm_class": true
+  },
+  "bienenelfe1": {
+   "file": "modeling_bienenelfe1.py",
+   "hits": {
+    "rope_fp32_mul": [
+     95,
+     96
+    ]
+   },
+   "norm_class": true
+  },
+  "bienenelfe1_1": {
+   "file": "modeling_bienenelfe1_1.py",
+   "hits": {
+    "qk_norm_upcast": [
+     134,
+     196
+    ],
+    "act_upcast": [
+     134
+    ],
+    "rope_fp32_mul": [
+     263,
+     264
+    ]
+   },
+   "norm_class": true
+  },
+  "bitnet": {
+   "file": "modeling_bitnet.py",
+   "hits": {
+    "rope_fp32_mul": [
+     109,
+     110
+    ]
+   },
+   "norm_class": true
+  },
+  "blt": {
+   "file": "modeling_blt.py",
+   "hits": {
+    "rope_fp32_mul": [
+     270,
+     271
+    ]
+   },
+   "norm_class": true
+  },
+  "canine": {
+   "file": "modeling_canine.py",
+   "hits": {
+    "qk_norm_upcast": [
+     340,
+     798
+    ]
+   },
+   "norm_class": false
+  },
+  "chameleon": {
+   "file": "modeling_chameleon.py",
+   "hits": {
+    "rope_fp32_mul": [
+     169,
+     170
+    ]
+   },
+   "norm_class": true
+  },
+  "clvp": {
+   "file": "modeling_clvp.py",
+   "hits": {
+    "rope_fp32_mul": [
+     102,
+     103
+    ]
+   },
+   "norm_class": true
+  },
+  "cohere": {
+   "file": "modeling_cohere.py",
+   "hits": {
+    "qk_norm_upcast": [
+     194,
+     195
+    ],
+    "rope_fp32_mul": [
+     198,
+     199
+    ]
+   },
+   "norm_class": true
+  },
+  "cohere2": {
+   "file": "modeling_cohere2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     169,
+     170
+    ],
+    "rope_fp32_mul": [
+     173,
+     174
+    ]
+   },
+   "norm_class": true
+  },
+  "cohere2_moe": {
+   "file": "modeling_cohere2_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     264,
+     265
+    ],
+    "rope_fp32_mul": [
+     268,
+     269
+    ]
+   },
+   "norm_class": true
+  },
+  "cohere_asr_v2": {
+   "file": "modeling_cohere_asr_v2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     146,
+     147
+    ]
+   },
+   "norm_class": true
+  },
+  "cohere_compass": {
+   "file": "modeling_cohere_compass.py",
+   "hits": {
+    "qk_norm_upcast": [
+     730,
+     730
+    ],
+    "rope_fp32_mul": [
+     247,
+     248,
+     732,
+     733
+    ]
+   },
+   "norm_class": true
+  },
+  "cosmos3_edge": {
+   "file": "modeling_cosmos3_edge.py",
+   "hits": {
+    "rope_fp32_mul": [
+     146,
+     147
+    ]
+   },
+   "norm_class": true
+  },
+  "csm": {
+   "file": "modeling_csm.py",
+   "hits": {
+    "rope_fp32_mul": [
+     210,
+     211
+    ]
+   },
+   "norm_class": true
+  },
+  "cwm": {
+   "file": "modeling_cwm.py",
+   "hits": {
+    "rope_fp32_mul": [
+     119,
+     120
+    ]
+   },
+   "norm_class": true
+  },
+  "dbrx": {
+   "file": "modeling_dbrx.py",
+   "hits": {
+    "rope_fp32_mul": [
+     119,
+     120
+    ]
+   },
+   "norm_class": true
+  },
+  "deberta": {
+   "file": "modeling_deberta.py",
+   "hits": {
+    "qk_norm_upcast": [
+     49
+    ],
+    "act_upcast": [
+     49
+    ]
+   },
+   "norm_class": true
+  },
+  "decision_transformer": {
+   "file": "modeling_decision_transformer.py",
+   "hits": {
+    "qk_norm_upcast": [
+     119,
+     119
+    ]
+   },
+   "norm_class": false
+  },
+  "deepseek_ocr2": {
+   "file": "modeling_deepseek_ocr2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     711,
+     712
+    ]
+   },
+   "norm_class": true
+  },
+  "deepseek_v2": {
+   "file": "modeling_deepseek_v2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     264,
+     265
+    ]
+   },
+   "norm_class": true
+  },
+  "deepseek_v3": {
+   "file": "modeling_deepseek_v3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     290,
+     291
+    ]
+   },
+   "norm_class": true
+  },
+  "deepseek_v32": {
+   "file": "modeling_deepseek_v32.py",
+   "hits": {
+    "qk_norm_upcast": [
+     333,
+     333
+    ],
+    "rope_fp32_mul": [
+     141,
+     142
+    ]
+   },
+   "norm_class": true
+  },
+  "deepseek_v4": {
+   "file": "modeling_deepseek_v4.py",
+   "hits": {
+    "param_float_operand": [
+     799
+    ],
+    "qk_norm_upcast": [
+     174
+    ],
+    "act_upcast": [
+     71,
+     174
+    ]
+   },
+   "norm_class": true
+  },
+  "dia": {
+   "file": "modeling_dia.py",
+   "hits": {
+    "rope_fp32_mul": [
+     215,
+     216
+    ]
+   },
+   "norm_class": true
+  },
+  "diffllama": {
+   "file": "modeling_diffllama.py",
+   "hits": {
+    "rope_fp32_mul": [
+     142,
+     143
+    ]
+   },
+   "norm_class": true
+  },
+  "diffusion_gemma": {
+   "file": "modeling_diffusion_gemma.py",
+   "hits": {
+    "norm_weight_float": [
+     150
+    ],
+    "param_float_operand": [
+     150
+    ],
+    "qk_norm_upcast": [
+     148
+    ],
+    "act_upcast": [
+     148
+    ]
+   },
+   "norm_class": true
+  },
+  "doge": {
+   "file": "modeling_doge.py",
+   "hits": {
+    "rope_fp32_mul": [
+     149,
+     150
+    ]
+   },
+   "norm_class": true
+  },
+  "dory": {
+   "file": "modeling_dory.py",
+   "hits": {
+    "param_float_operand": [
+     406
+    ],
+    "act_upcast": [
+     63
+    ],
+    "rope_fp32_mul": [
+     194,
+     195
+    ]
+   },
+   "norm_class": true
+  },
+  "dots1": {
+   "file": "modeling_dots1.py",
+   "hits": {
+    "rope_fp32_mul": [
+     140,
+     141
+    ]
+   },
+   "norm_class": true
+  },
+  "dots3_note": {
+   "file": "modeling_dots3_note.py",
+   "hits": {
+    "qk_norm_upcast": [
+     381,
+     381,
+     1407,
+     1443,
+     1443
+    ],
+    "act_upcast": [
+     852,
+     1407
+    ],
+    "rope_fp32_mul": [
+     1050,
+     1051,
+     1445,
+     1446
+    ]
+   },
+   "norm_class": true
+  },
+  "edgetam_video": {
+   "file": "modeling_edgetam_video.py",
+   "hits": {
+    "qk_norm_upcast": [
+     326,
+     330,
+     424
+    ],
+    "act_upcast": [
+     458
+    ]
+   },
+   "norm_class": true
+  },
+  "efficientloftr": {
+   "file": "modeling_efficientloftr.py",
+   "hits": {
+    "qk_norm_upcast": [
+     300,
+     301
+    ],
+    "rope_fp32_mul": [
+     304,
+     305
+    ]
+   },
+   "norm_class": false
+  },
+  "embedding_gemma2": {
+   "file": "modeling_embedding_gemma2.py",
+   "hits": {
+    "norm_weight_float": [
+     71
+    ],
+    "param_float_operand": [
+     71
+    ],
+    "qk_norm_upcast": [
+     69
+    ],
+    "act_upcast": [
+     69
+    ],
+    "rope_fp32_mul": [
+     257,
+     258
+    ]
+   },
+   "norm_class": true
+  },
+  "emu3": {
+   "file": "modeling_emu3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     94,
+     95
+    ]
+   },
+   "norm_class": true
+  },
+  "eomt": {
+   "file": "modeling_eomt.py",
+   "hits": {
+    "qk_norm_upcast": [
+     1146
+    ],
+    "rope_fp32_mul": [
+     271
+    ]
+   },
+   "norm_class": false
+  },
+  "eomt_dinov3": {
+   "file": "modeling_eomt_dinov3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     640
+    ]
+   },
+   "norm_class": false
+  },
+  "ergo": {
+   "file": "modeling_ergo.py",
+   "hits": {
+    "qk_norm_upcast": [
+     53,
+     148,
+     149,
+     312,
+     374,
+     462,
+     468
+    ],
+    "act_upcast": [
+     53,
+     312,
+     374,
+     462,
+     468
+    ],
+    "rope_fp32_mul": [
+     152,
+     153
+    ]
+   },
+   "norm_class": true
+  },
+  "ernie4_5": {
+   "file": "modeling_ernie4_5.py",
+   "hits": {
+    "qk_norm_upcast": [
+     180,
+     181
+    ]
+   },
+   "norm_class": true
+  },
+  "ernie4_5_moe": {
+   "file": "modeling_ernie4_5_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     166,
+     167,
+     347
+    ],
+    "act_upcast": [
+     347
+    ]
+   },
+   "norm_class": true
+  },
+  "ernie4_5_vl_moe": {
+   "file": "modeling_ernie4_5_vl_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     201,
+     202,
+     343,
+     546,
+     546
+    ],
+    "act_upcast": [
+     343
+    ],
+    "rope_fp32_mul": [
+     548,
+     549
+    ]
+   },
+   "norm_class": true
+  },
+  "esm": {
+   "file": "modeling_esmfold.py",
+   "hits": {
+    "qk_norm_upcast": [
+     1492,
+     1493,
+     1914
+    ]
+   },
+   "norm_class": true
+  },
+  "esmc": {
+   "file": "modeling_esmc.py",
+   "hits": {
+    "rope_fp32_mul": [
+     146,
+     147
+    ]
+   },
+   "norm_class": true
+  },
+  "esmfold2": {
+   "file": "modeling_esmfold2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     102,
+     163,
+     1544,
+     2080,
+     2082,
+     2095
+    ],
+    "act_upcast": [
+     102,
+     118,
+     163
+    ],
+    "rope_fp32_mul": [
+     272,
+     273
+    ]
+   },
+   "norm_class": true
+  },
+  "eurobert": {
+   "file": "modeling_eurobert.py",
+   "hits": {
+    "rope_fp32_mul": [
+     93,
+     94
+    ]
+   },
+   "norm_class": true
+  },
+  "evolla": {
+   "file": "modeling_evolla.py",
+   "hits": {
+    "qk_norm_upcast": [
+     234,
+     234,
+     235,
+     235
+    ]
+   },
+   "norm_class": true
+  },
+  "exaone4": {
+   "file": "modeling_exaone4.py",
+   "hits": {
+    "rope_fp32_mul": [
+     144,
+     145
+    ]
+   },
+   "norm_class": true
+  },
+  "exaone4_5": {
+   "file": "modeling_exaone4_5.py",
+   "hits": {
+    "qk_norm_upcast": [
+     185,
+     185
+    ],
+    "rope_fp32_mul": [
+     187,
+     188,
+     385,
+     386
+    ]
+   },
+   "norm_class": true
+  },
+  "exaone_moe": {
+   "file": "modeling_exaone_moe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     95,
+     96
+    ]
+   },
+   "norm_class": true
+  },
+  "falcon": {
+   "file": "modeling_falcon.py",
+   "hits": {
+    "rope_fp32_mul": [
+     95,
+     96
+    ]
+   },
+   "norm_class": false
+  },
+  "falcon_h1": {
+   "file": "modeling_falcon_h1.py",
+   "hits": {
+    "qk_norm_upcast": [
+     525
+    ],
+    "act_upcast": [
+     525
+    ],
+    "rope_fp32_mul": [
+     126,
+     127
+    ]
+   },
+   "norm_class": true
+  },
+  "falcon_mamba": {
+   "file": "modeling_falcon_mamba.py",
+   "hits": {
+    "qk_norm_upcast": [
+     202
+    ],
+    "act_upcast": [
+     58,
+     202
+    ]
+   },
+   "norm_class": true
+  },
+  "fastspeech2_conformer": {
+   "file": "modeling_fastspeech2_conformer.py",
+   "hits": {
+    "qk_norm_upcast": [
+     965,
+     967
+    ]
+   },
+   "norm_class": false
+  },
+  "flex_olmo": {
+   "file": "modeling_flex_olmo.py",
+   "hits": {
+    "rope_fp32_mul": [
+     188,
+     189
+    ]
+   },
+   "norm_class": true
+  },
+  "flint": {
+   "file": "modeling_flint.py",
+   "hits": {
+    "qk_norm_upcast": [
+     96,
+     221,
+     221
+    ],
+    "act_upcast": [
+     96
+    ],
+    "rope_fp32_mul": [
+     189,
+     190
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma": {
+   "file": "modeling_gemma.py",
+   "hits": {
+    "gemma_scale": [
+     77
+    ],
+    "param_float_operand": [
+     77
+    ],
+    "act_upcast": [
+     74
+    ],
+    "rope_fp32_mul": [
+     174,
+     175
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma2": {
+   "file": "modeling_gemma2.py",
+   "hits": {
+    "gemma_scale": [
+     62
+    ],
+    "param_float_operand": [
+     62
+    ],
+    "act_upcast": [
+     59
+    ],
+    "rope_fp32_mul": [
+     159,
+     160
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma3": {
+   "file": "modeling_gemma3.py",
+   "hits": {
+    "gemma_scale": [
+     134
+    ],
+    "param_float_operand": [
+     134
+    ],
+    "act_upcast": [
+     131
+    ],
+    "rope_fp32_mul": [
+     230,
+     231
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma3n": {
+   "file": "modeling_gemma3n.py",
+   "hits": {
+    "norm_weight_float": [
+     135
+    ],
+    "param_float_operand": [
+     135
+    ],
+    "qk_norm_upcast": [
+     133
+    ],
+    "act_upcast": [
+     133
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma4": {
+   "file": "modeling_gemma4.py",
+   "hits": {
+    "norm_weight_float": [
+     213
+    ],
+    "param_float_operand": [
+     213
+    ],
+    "qk_norm_upcast": [
+     211,
+     656,
+     683
+    ],
+    "act_upcast": [
+     211,
+     656,
+     683
+    ]
+   },
+   "norm_class": true
+  },
+  "gemma4_unified": {
+   "file": "modeling_gemma4_unified.py",
+   "hits": {
+    "norm_weight_float": [
+     173
+    ],
+    "param_float_operand": [
+     173
+    ],
+    "qk_norm_upcast": [
+     171
+    ],
+    "act_upcast": [
+     171
+    ]
+   },
+   "norm_class": true
+  },
+  "glm4_moe_lite": {
+   "file": "modeling_glm4_moe_lite.py",
+   "hits": {
+    "rope_fp32_mul": [
+     161,
+     162
+    ]
+   },
+   "norm_class": true
+  },
+  "glm4v": {
+   "file": "modeling_glm4v.py",
+   "hits": {
+    "qk_norm_upcast": [
+     273,
+     273
+    ],
+    "rope_fp32_mul": [
+     275,
+     276
+    ]
+   },
+   "norm_class": true
+  },
+  "glm4v_moe": {
+   "file": "modeling_glm4v_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     696,
+     696
+    ],
+    "rope_fp32_mul": [
+     698,
+     699
+    ]
+   },
+   "norm_class": true
+  },
+  "glm5_next": {
+   "file": "modeling_glm5_next.py",
+   "hits": {
+    "param_float_operand": [
+     353
+    ],
+    "qk_norm_upcast": [
+     1089,
+     1089,
+     1596,
+     1596
+    ],
+    "act_upcast": [
+     223
+    ],
+    "rope_fp32_mul": [
+     1598,
+     1599
+    ]
+   },
+   "norm_class": true
+  },
+  "glm_moe_dsa": {
+   "file": "modeling_glm_moe_dsa.py",
+   "hits": {
+    "qk_norm_upcast": [
+     340,
+     340
+    ]
+   },
+   "norm_class": true
+  },
+  "glm_ocr": {
+   "file": "modeling_glm_ocr.py",
+   "hits": {
+    "qk_norm_upcast": [
+     339,
+     339
+    ],
+    "rope_fp32_mul": [
+     341,
+     342
+    ]
+   },
+   "norm_class": true
+  },
+  "gpt2": {
+   "file": "modeling_gpt2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     125,
+     125
+    ]
+   },
+   "norm_class": false
+  },
+  "gpt_neox_japanese": {
+   "file": "modeling_gpt_neox_japanese.py",
+   "hits": {
+    "rope_fp32_mul": [
+     129,
+     130
+    ]
+   },
+   "norm_class": false
+  },
+  "gradium_phonon_tts": {
+   "file": "modeling_gradium_phonon_tts.py",
+   "hits": {
+    "rope_fp32_mul": [
+     105,
+     106
+    ]
+   },
+   "norm_class": true
+  },
+  "granite": {
+   "file": "modeling_granite.py",
+   "hits": {
+    "rope_fp32_mul": [
+     72,
+     73
+    ]
+   },
+   "norm_class": true
+  },
+  "granite4_vision": {
+   "file": "modeling_granite4_vision.py",
+   "hits": {
+    "rope_fp32_mul": [
+     295,
+     296
+    ]
+   },
+   "norm_class": true
+  },
+  "granite_docling": {
+   "file": "modeling_granite_docling.py",
+   "hits": {
+    "rope_fp32_mul": [
+     133,
+     134
+    ]
+   },
+   "norm_class": true
+  },
+  "granite_swa": {
+   "file": "modeling_granite_swa.py",
+   "hits": {
+    "rope_fp32_mul": [
+     74,
+     75
+    ]
+   },
+   "norm_class": true
+  },
+  "granitemoe": {
+   "file": "modeling_granitemoe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     220,
+     221
+    ]
+   },
+   "norm_class": true
+  },
+  "granitemoe_swa": {
+   "file": "modeling_granitemoe_swa.py",
+   "hits": {
+    "rope_fp32_mul": [
+     154,
+     155
+    ]
+   },
+   "norm_class": true
+  },
+  "granitemoehybrid": {
+   "file": "modeling_granitemoehybrid.py",
+   "hits": {
+    "qk_norm_upcast": [
+     441
+    ],
+    "act_upcast": [
+     441
+    ],
+    "rope_fp32_mul": [
+     80,
+     81
+    ]
+   },
+   "norm_class": true
+  },
+  "granitemoeshared": {
+   "file": "modeling_granitemoeshared.py",
+   "hits": {
+    "rope_fp32_mul": [
+     224,
+     225
+    ]
+   },
+   "norm_class": true
+  },
+  "gte": {
+   "file": "modeling_gte.py",
+   "hits": {
+    "rope_fp32_mul": [
+     161,
+     162
+    ]
+   },
+   "norm_class": false
+  },
+  "helium": {
+   "file": "modeling_helium.py",
+   "hits": {
+    "rope_fp32_mul": [
+     195,
+     196
+    ]
+   },
+   "norm_class": true
+  },
+  "higgs_audio_v2": {
+   "file": "modeling_higgs_audio_v2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     112,
+     113
+    ]
+   },
+   "norm_class": true
+  },
+  "hrm_text": {
+   "file": "modeling_hrm_text.py",
+   "hits": {
+    "act_upcast": [
+     58
+    ],
+    "rope_fp32_mul": [
+     108,
+     109
+    ]
+   },
+   "norm_class": true
+  },
+  "hunyuan_v1_dense": {
+   "file": "modeling_hunyuan_v1_dense.py",
+   "hits": {
+    "rope_fp32_mul": [
+     111,
+     112
+    ]
+   },
+   "norm_class": true
+  },
+  "hunyuan_v1_moe": {
+   "file": "modeling_hunyuan_v1_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     237
+    ],
+    "act_upcast": [
+     237
+    ],
+    "rope_fp32_mul": [
+     110,
+     111
+    ]
+   },
+   "norm_class": true
+  },
+  "hunyuan_vl": {
+   "file": "modeling_hunyuan_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     500,
+     500
+    ],
+    "rope_fp32_mul": [
+     503,
+     504
+    ]
+   },
+   "norm_class": true
+  },
+  "hy_v3": {
+   "file": "modeling_hy_v3.py",
+   "hits": {
+    "qk_norm_upcast": [
+     286
+    ],
+    "act_upcast": [
+     286,
+     360
+    ],
+    "rope_fp32_mul": [
+     156,
+     157
+    ]
+   },
+   "norm_class": true
+  },
+  "hy_v4": {
+   "file": "modeling_hy_v4.py",
+   "hits": {
+    "param_float_operand": [
+     755
+    ],
+    "qk_norm_upcast": [
+     353,
+     353,
+     802,
+     809
+    ],
+    "act_upcast": [
+     75,
+     802,
+     802,
+     809,
+     809
+    ]
+   },
+   "norm_class": true
+  },
+  "hy_v4_vl": {
+   "file": "modeling_hy_v4_vl.py",
+   "hits": {
+    "param_float_operand": [
+     710
+    ],
+    "qk_norm_upcast": [
+     294,
+     294,
+     757,
+     764
+    ],
+    "act_upcast": [
+     522,
+     757,
+     757,
+     764,
+     764
+    ]
+   },
+   "norm_class": true
+  },
+  "hyperclovax": {
+   "file": "modeling_hyperclovax.py",
+   "hits": {
+    "rope_fp32_mul": [
+     138,
+     139
+    ]
+   },
+   "norm_class": true
+  },
+  "idefics": {
+   "file": "modeling_idefics.py",
+   "hits": {
+    "rope_fp32_mul": [
+     406,
+     407
+    ]
+   },
+   "norm_class": true
+  },
+  "imagegpt": {
+   "file": "modeling_imagegpt.py",
+   "hits": {
+    "qk_norm_upcast": [
+     155,
+     155
+    ]
+   },
+   "norm_class": true
+  },
+  "inkling": {
+   "file": "modeling_inkling.py",
+   "hits": {
+    "param_float_operand": [
+     253
+    ],
+    "qk_norm_upcast": [
+     252,
+     560
+    ],
+    "act_upcast": [
+     560
+    ]
+   },
+   "norm_class": true
+  },
+  "inkling2": {
+   "file": "modeling_inkling2.py",
+   "hits": {
+    "param_float_operand": [
+     158,
+     193
+    ],
+    "qk_norm_upcast": [
+     127,
+     143,
+     158,
+     178,
+     193,
+     378,
+     498,
+     908,
+     948,
+     1005,
+     1070,
+     1150,
+     1150
+    ],
+    "act_upcast": [
+     127,
+     143,
+     158,
+     178,
+     193,
+     378,
+     498,
+     598,
+     908,
+     1005,
+     1009,
+     1070,
+     1074
+    ],
+    "rope_fp32_mul": [
+     1152,
+     1153
+    ]
+   },
+   "norm_class": true
+  },
+  "inkling2_loop": {
+   "file": "modeling_inkling2_loop.py",
+   "hits": {
+    "param_float_operand": [
+     202,
+     237
+    ],
+    "qk_norm_upcast": [
+     74,
+     92,
+     187,
+     202,
+     222,
+     237,
+     422,
+     542,
+     943,
+     1000,
+     1083,
+     1152,
+     1235,
+     1264
+    ],
+    "act_upcast": [
+     74,
+     92,
+     187,
+     202,
+     222,
+     237,
+     422,
+     542,
+     642,
+     1000,
+     1004,
+     1083,
+     1087,
+     1152,
+     1156,
+     1235,
+     1239,
+     1264
+    ]
+   },
+   "norm_class": true
+  },
+  "jais2": {
+   "file": "modeling_jais2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     86,
+     87
+    ]
+   },
+   "norm_class": false
+  },
+  "jamba": {
+   "file": "modeling_jamba.py",
+   "hits": {
+    "qk_norm_upcast": [
+     348
+    ],
+    "act_upcast": [
+     348
+    ],
+    "rope_fp32_mul": [
+     112,
+     113
+    ]
+   },
+   "norm_class": true
+  },
+  "jetmoe": {
+   "file": "modeling_jetmoe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     371,
+     372
+    ]
+   },
+   "norm_class": true
+  },
+  "jina_embeddings_v3": {
+   "file": "modeling_jina_embeddings_v3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     164,
+     165
+    ]
+   },
+   "norm_class": false
+  },
+  "kimi_k25": {
+   "file": "modeling_kimi_k25.py",
+   "hits": {
+    "qk_norm_upcast": [
+     239,
+     239,
+     505
+    ],
+    "act_upcast": [
+     505
+    ],
+    "rope_fp32_mul": [
+     241,
+     242
+    ]
+   },
+   "norm_class": false
+  },
+  "kimi_linear": {
+   "file": "modeling_kimi_linear.py",
+   "hits": {
+    "param_float_operand": [
+     339
+    ]
+   },
+   "norm_class": true
+  },
+  "kolibri1": {
+   "file": "modeling_kolibri1.py",
+   "hits": {
+    "rope_fp32_mul": [
+     95,
+     96
+    ]
+   },
+   "norm_class": true
+  },
+  "kolibri1_1": {
+   "file": "modeling_kolibri1_1.py",
+   "hits": {
+    "qk_norm_upcast": [
+     134,
+     196
+    ],
+    "act_upcast": [
+     134
+    ],
+    "rope_fp32_mul": [
+     263,
+     264
+    ]
+   },
+   "norm_class": true
+  },
+  "kyutai_speech_to_text": {
+   "file": "modeling_kyutai_speech_to_text.py",
+   "hits": {
+    "norm_weight_float": [
+     61
+    ],
+    "param_float_operand": [
+     61
+    ],
+    "act_upcast": [
+     60
+    ],
+    "rope_fp32_mul": [
+     223,
+     224
+    ]
+   },
+   "norm_class": true
+  },
+  "lara_mini": {
+   "file": "modeling_lara_mini.py",
+   "hits": {
+    "qk_norm_upcast": [
+     867
+    ],
+    "act_upcast": [
+     867
+    ],
+    "rope_fp32_mul": [
+     170,
+     171
+    ]
+   },
+   "norm_class": true
+  },
+  "lasr": {
+   "file": "modeling_lasr.py",
+   "hits": {
+    "rope_fp32_mul": [
+     146,
+     147
+    ]
+   },
+   "norm_class": false
+  },
+  "lfm2": {
+   "file": "modeling_lfm2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     159,
+     160
+    ]
+   },
+   "norm_class": true
+  },
+  "lfm2_moe": {
+   "file": "modeling_lfm2_moe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     244,
+     245
+    ]
+   },
+   "norm_class": true
+  },
+  "lfm3": {
+   "file": "modeling_lfm3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     166,
+     167
+    ]
+   },
+   "norm_class": true
+  },
+  "lfm3_vl": {
+   "file": "modeling_lfm3_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     154,
+     154
+    ],
+    "rope_fp32_mul": [
+     156,
+     157
+    ]
+   },
+   "norm_class": true
+  },
+  "lightglue": {
+   "file": "modeling_lightglue.py",
+   "hits": {
+    "qk_norm_upcast": [
+     128,
+     129
+    ],
+    "rope_fp32_mul": [
+     132,
+     133
+    ]
+   },
+   "norm_class": false
+  },
+  "liquid_codec": {
+   "file": "modeling_liquid_codec.py",
+   "hits": {
+    "qk_norm_upcast": [
+     254
+    ],
+    "act_upcast": [
+     254
+    ],
+    "rope_fp32_mul": [
+     597,
+     598
+    ]
+   },
+   "norm_class": true
+  },
+  "llama": {
+   "file": "modeling_llama.py",
+   "hits": {
+    "rope_fp32_mul": [
+     147,
+     148
+    ]
+   },
+   "norm_class": true
+  },
+  "llama4": {
+   "file": "modeling_llama4.py",
+   "hits": {
+    "qk_norm_upcast": [
+     233,
+     234,
+     748,
+     749
+    ],
+    "act_upcast": [
+     115,
+     138
+    ]
+   },
+   "norm_class": true
+  },
+  "llava_onevision1_5": {
+   "file": "modeling_llava_onevision1_5.py",
+   "hits": {
+    "qk_norm_upcast": [
+     170,
+     170
+    ],
+    "rope_fp32_mul": [
+     172,
+     173
+    ]
+   },
+   "norm_class": false
+  },
+  "mamba": {
+   "file": "modeling_mamba.py",
+   "hits": {
+    "qk_norm_upcast": [
+     211
+    ],
+    "act_upcast": [
+     211
+    ]
+   },
+   "norm_class": true
+  },
+  "mamba2": {
+   "file": "modeling_mamba2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     315
+    ],
+    "act_upcast": [
+     315
+    ]
+   },
+   "norm_class": true
+  },
+  "mask2former": {
+   "file": "modeling_mask2former.py",
+   "hits": {
+    "rope_fp32_mul": [
+     474
+    ]
+   },
+   "norm_class": false
+  },
+  "maskformer": {
+   "file": "modeling_maskformer.py",
+   "hits": {
+    "rope_fp32_mul": [
+     1013
+    ]
+   },
+   "norm_class": false
+  },
+  "mellum": {
+   "file": "modeling_mellum.py",
+   "hits": {
+    "rope_fp32_mul": [
+     159,
+     160
+    ]
+   },
+   "norm_class": true
+  },
+  "mimi": {
+   "file": "modeling_mimi.py",
+   "hits": {
+    "rope_fp32_mul": [
+     625,
+     626
+    ]
+   },
+   "norm_class": false
+  },
+  "minicpm3": {
+   "file": "modeling_minicpm3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     208,
+     209
+    ]
+   },
+   "norm_class": true
+  },
+  "minicpm5_moe": {
+   "file": "modeling_minicpm5_moe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     198,
+     199
+    ]
+   },
+   "norm_class": true
+  },
+  "minimax": {
+   "file": "modeling_minimax.py",
+   "hits": {
+    "rope_fp32_mul": [
+     350,
+     351
+    ]
+   },
+   "norm_class": true
+  },
+  "minimax_m3_vl": {
+   "file": "modeling_minimax_m3_vl.py",
+   "hits": {
+    "gemma_scale": [
+     71
+    ],
+    "param_float_operand": [
+     71
+    ],
+    "qk_norm_upcast": [
+     471,
+     471
+    ],
+    "act_upcast": [
+     68
+    ]
+   },
+   "norm_class": true
+  },
+  "ministral": {
+   "file": "modeling_ministral.py",
+   "hits": {
+    "rope_fp32_mul": [
+     94,
+     95
+    ]
+   },
+   "norm_class": true
+  },
+  "ministral3": {
+   "file": "modeling_ministral3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     63,
+     64
+    ]
+   },
+   "norm_class": true
+  },
+  "mistral": {
+   "file": "modeling_mistral.py",
+   "hits": {
+    "rope_fp32_mul": [
+     79,
+     80
+    ]
+   },
+   "norm_class": true
+  },
+  "mistral4": {
+   "file": "modeling_mistral4.py",
+   "hits": {
+    "rope_fp32_mul": [
+     299,
+     300
+    ]
+   },
+   "norm_class": true
+  },
+  "mistral_large4": {
+   "file": "modeling_mistral_large4.py",
+   "hits": {
+    "qk_norm_upcast": [
+     375,
+     375,
+     619
+    ],
+    "act_upcast": [
+     619
+    ]
+   },
+   "norm_class": true
+  },
+  "mixtral": {
+   "file": "modeling_mixtral.py",
+   "hits": {
+    "rope_fp32_mul": [
+     228,
+     229
+    ]
+   },
+   "norm_class": true
+  },
+  "mlcd": {
+   "file": "modeling_mlcd.py",
+   "hits": {
+    "qk_norm_upcast": [
+     234,
+     234
+    ],
+    "rope_fp32_mul": [
+     236,
+     237
+    ]
+   },
+   "norm_class": false
+  },
+  "mllama": {
+   "file": "modeling_mllama.py",
+   "hits": {
+    "rope_fp32_mul": [
+     512,
+     513
+    ]
+   },
+   "norm_class": true
+  },
+  "modernbert": {
+   "file": "modeling_modernbert.py",
+   "hits": {
+    "qk_norm_upcast": [
+     205,
+     205,
+     206,
+     206
+    ]
+   },
+   "norm_class": false
+  },
+  "modernbert_decoder": {
+   "file": "modeling_modernbert_decoder.py",
+   "hits": {
+    "qk_norm_upcast": [
+     181,
+     181,
+     182,
+     182
+    ]
+   },
+   "norm_class": false
+  },
+  "molmo2": {
+   "file": "modeling_molmo2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     614
+    ],
+    "rope_fp32_mul": [
+     211,
+     212
+    ]
+   },
+   "norm_class": true
+  },
+  "molmo3": {
+   "file": "modeling_molmo3.py",
+   "hits": {
+    "qk_norm_upcast": [
+     763
+    ],
+    "rope_fp32_mul": [
+     333,
+     334
+    ]
+   },
+   "norm_class": true
+  },
+  "moonshine_streaming": {
+   "file": "modeling_moonshine_streaming.py",
+   "hits": {
+    "qk_norm_upcast": [
+     112
+    ]
+   },
+   "norm_class": true
+  },
+  "moshi": {
+   "file": "modeling_moshi.py",
+   "hits": {
+    "norm_weight_float": [
+     202
+    ],
+    "param_float_operand": [
+     202
+    ],
+    "act_upcast": [
+     201
+    ],
+    "rope_fp32_mul": [
+     342,
+     343
+    ]
+   },
+   "norm_class": true
+  },
+  "mra": {
+   "file": "modeling_mra.py",
+   "hits": {
+    "qk_norm_upcast": [
+     595
+    ]
+   },
+   "norm_class": false
+  },
+  "muse_glimmer": {
+   "file": "modeling_muse_glimmer.py",
+   "hits": {
+    "gemma_scale": [
+     122
+    ],
+    "norm_weight_float": [
+     105
+    ],
+    "param_float_operand": [
+     105,
+     122
+    ],
+    "qk_norm_upcast": [
+     103,
+     519,
+     519
+    ],
+    "act_upcast": [
+     103,
+     119
+    ],
+    "rope_fp32_mul": [
+     219,
+     220,
+     521,
+     522
+    ]
+   },
+   "norm_class": true
+  },
+  "muse_glimmer_assistant": {
+   "file": "modeling_muse_glimmer_assistant.py",
+   "hits": {
+    "rope_fp32_mul": [
+     131,
+     132
+    ]
+   },
+   "norm_class": true
+  },
+  "muse_spark": {
+   "file": "modeling_muse_spark.py",
+   "hits": {
+    "norm_weight_float": [
+     103
+    ],
+    "param_float_operand": [
+     103
+    ],
+    "qk_norm_upcast": [
+     101,
+     667,
+     667
+    ],
+    "act_upcast": [
+     101,
+     117,
+     138
+    ],
+    "rope_fp32_mul": [
+     285,
+     286,
+     669,
+     670
+    ]
+   },
+   "norm_class": true
+  },
+  "nanochat": {
+   "file": "modeling_nanochat.py",
+   "hits": {
+    "act_upcast": [
+     53
+    ],
+    "rope_fp32_mul": [
+     162,
+     163
+    ]
+   },
+   "norm_class": true
+  },
+  "nemotron": {
+   "file": "modeling_nemotron.py",
+   "hits": {
+    "rope_fp32_mul": [
+     167,
+     168
+    ]
+   },
+   "norm_class": false
+  },
+  "nemotron_asr_streaming": {
+   "file": "modeling_nemotron_asr_streaming.py",
+   "hits": {
+    "rope_fp32_mul": [
+     490,
+     491
+    ]
+   },
+   "norm_class": false
+  },
+  "nemotron_h": {
+   "file": "modeling_nemotron_h.py",
+   "hits": {
+    "qk_norm_upcast": [
+     326
+    ],
+    "act_upcast": [
+     326
+    ],
+    "rope_fp32_mul": [
+     937,
+     938
+    ]
+   },
+   "norm_class": true
+  },
+  "neomme": {
+   "file": "modeling_neomme.py",
+   "hits": {
+    "norm_weight_float": [
+     60
+    ],
+    "param_float_operand": [
+     60
+    ],
+    "qk_norm_upcast": [
+     58
+    ],
+    "act_upcast": [
+     58
+    ]
+   },
+   "norm_class": true
+  },
+  "neucodec": {
+   "file": "modeling_neucodec.py",
+   "hits": {
+    "qk_norm_upcast": [
+     540
+    ],
+    "act_upcast": [
+     540
+    ],
+    "rope_fp32_mul": [
+     147,
+     148
+    ]
+   },
+   "norm_class": true
+  },
+  "nllb_moe": {
+   "file": "modeling_nllb_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     986,
+     1003
+    ]
+   },
+   "norm_class": false
+  },
+  "nomic_bert": {
+   "file": "modeling_nomic_bert.py",
+   "hits": {
+    "rope_fp32_mul": [
+     163,
+     164
+    ]
+   },
+   "norm_class": false
+  },
+  "olmo": {
+   "file": "modeling_olmo.py",
+   "hits": {
+    "rope_fp32_mul": [
+     191,
+     192
+    ]
+   },
+   "norm_class": true
+  },
+  "olmo2": {
+   "file": "modeling_olmo2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     175,
+     176
+    ]
+   },
+   "norm_class": true
+  },
+  "olmo3": {
+   "file": "modeling_olmo3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     121,
+     122
+    ]
+   },
+   "norm_class": true
+  },
+  "olmo_hybrid": {
+   "file": "modeling_olmo_hybrid.py",
+   "hits": {
+    "rope_fp32_mul": [
+     148,
+     149
+    ]
+   },
+   "norm_class": true
+  },
+  "olmoe": {
+   "file": "modeling_olmoe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     154,
+     155
+    ]
+   },
+   "norm_class": true
+  },
+  "oneformer": {
+   "file": "modeling_oneformer.py",
+   "hits": {
+    "qk_norm_upcast": [
+     331,
+     332
+    ],
+    "rope_fp32_mul": [
+     339
+    ]
+   },
+   "norm_class": false
+  },
+  "openai_privacy_filter": {
+   "file": "modeling_openai_privacy_filter.py",
+   "hits": {
+    "qk_norm_upcast": [
+     313
+    ],
+    "act_upcast": [
+     294,
+     313
+    ]
+   },
+   "norm_class": true
+  },
+  "ovis2_5": {
+   "file": "modeling_ovis2_5.py",
+   "hits": {
+    "qk_norm_upcast": [
+     250,
+     250
+    ],
+    "rope_fp32_mul": [
+     252,
+     253
+    ]
+   },
+   "norm_class": false
+  },
+  "paddleocr_vl": {
+   "file": "modeling_paddleocr_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     630,
+     630
+    ],
+    "rope_fp32_mul": [
+     303,
+     304,
+     632,
+     633
+    ]
+   },
+   "norm_class": true
+  },
+  "parakeet": {
+   "file": "modeling_parakeet.py",
+   "hits": {
+    "rope_fp32_mul": [
+     212,
+     213
+    ]
+   },
+   "norm_class": false
+  },
+  "persimmon": {
+   "file": "modeling_persimmon.py",
+   "hits": {
+    "rope_fp32_mul": [
+     134,
+     135
+    ]
+   },
+   "norm_class": false
+  },
+  "phi": {
+   "file": "modeling_phi.py",
+   "hits": {
+    "rope_fp32_mul": [
+     109,
+     110
+    ]
+   },
+   "norm_class": false
+  },
+  "phimoe": {
+   "file": "modeling_phimoe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     127,
+     128
+    ]
+   },
+   "norm_class": false
+  },
+  "pi05": {
+   "file": "modeling_pi05.py",
+   "hits": {
+    "param_float_operand": [
+     60
+    ],
+    "qk_norm_upcast": [
+     57
+    ],
+    "act_upcast": [
+     57
+    ],
+    "rope_fp32_mul": [
+     92,
+     93
+    ]
+   },
+   "norm_class": true
+  },
+  "pixtral": {
+   "file": "modeling_pixtral.py",
+   "hits": {
+    "rope_fp32_mul": [
+     127,
+     128
+    ]
+   },
+   "norm_class": true
+  },
+  "pocket_tts": {
+   "file": "modeling_pocket_tts.py",
+   "hits": {
+    "rope_fp32_mul": [
+     106,
+     107
+    ]
+   },
+   "norm_class": true
+  },
+  "pocket_tts_audio_tokenizer": {
+   "file": "modeling_pocket_tts_audio_tokenizer.py",
+   "hits": {
+    "rope_fp32_mul": [
+     417,
+     418
+    ]
+   },
+   "norm_class": false
+  },
+  "qwen2": {
+   "file": "modeling_qwen2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     125,
+     126
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen2_5_omni": {
+   "file": "modeling_qwen2_5_omni.py",
+   "hits": {
+    "qk_norm_upcast": [
+     987,
+     987
+    ],
+    "act_upcast": [
+     3737,
+     4045
+    ],
+    "rope_fp32_mul": [
+     989,
+     990,
+     1375,
+     1376
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen2_5_vl": {
+   "file": "modeling_qwen2_5_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     210,
+     210
+    ],
+    "rope_fp32_mul": [
+     212,
+     213,
+     584,
+     585
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen2_moe": {
+   "file": "modeling_qwen2_moe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     166,
+     167
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen2_vl": {
+   "file": "modeling_qwen2_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     186,
+     186
+    ],
+    "rope_fp32_mul": [
+     176,
+     177,
+     188,
+     189
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3": {
+   "file": "modeling_qwen3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     160,
+     161
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_5": {
+   "file": "modeling_qwen3_5.py",
+   "hits": {
+    "gemma_scale": [
+     927
+    ],
+    "param_float_operand": [
+     927
+    ],
+    "qk_norm_upcast": [
+     1073,
+     1073
+    ],
+    "act_upcast": [
+     924
+    ],
+    "rope_fp32_mul": [
+     1075,
+     1076
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_5_moe": {
+   "file": "modeling_qwen3_5_moe.py",
+   "hits": {
+    "gemma_scale": [
+     1027
+    ],
+    "param_float_operand": [
+     1027
+    ],
+    "qk_norm_upcast": [
+     1182,
+     1182
+    ],
+    "act_upcast": [
+     1024
+    ],
+    "rope_fp32_mul": [
+     1184,
+     1185
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_moe": {
+   "file": "modeling_qwen3_moe.py",
+   "hits": {
+    "rope_fp32_mul": [
+     79,
+     80
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_next": {
+   "file": "modeling_qwen3_next.py",
+   "hits": {
+    "gemma_scale": [
+     139
+    ],
+    "param_float_operand": [
+     139
+    ],
+    "act_upcast": [
+     136
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_omni_moe": {
+   "file": "modeling_qwen3_omni_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     458,
+     872,
+     872
+    ],
+    "rope_fp32_mul": [
+     874,
+     875,
+     1417,
+     1418
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_vl": {
+   "file": "modeling_qwen3_vl.py",
+   "hits": {
+    "qk_norm_upcast": [
+     195,
+     195
+    ],
+    "rope_fp32_mul": [
+     197,
+     198,
+     458,
+     459
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen3_vl_moe": {
+   "file": "modeling_qwen3_vl_moe.py",
+   "hits": {
+    "qk_norm_upcast": [
+     489,
+     489
+    ],
+    "rope_fp32_mul": [
+     250,
+     251,
+     491,
+     492
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen4": {
+   "file": "modeling_qwen4.py",
+   "hits": {
+    "gemma_scale": [
+     1068
+    ],
+    "param_float_operand": [
+     1068
+    ],
+    "qk_norm_upcast": [
+     337,
+     337,
+     1403,
+     1403
+    ],
+    "act_upcast": [
+     1065
+    ],
+    "rope_fp32_mul": [
+     1405,
+     1406
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen4_exp": {
+   "file": "modeling_qwen4_exp.py",
+   "hits": {
+    "gemma_scale": [
+     170
+    ],
+    "param_float_operand": [
+     170
+    ],
+    "qk_norm_upcast": [
+     977,
+     977,
+     1993,
+     1993
+    ],
+    "act_upcast": [
+     167
+    ],
+    "rope_fp32_mul": [
+     1995,
+     1996
+    ]
+   },
+   "norm_class": true
+  },
+  "qwen4_moe": {
+   "file": "modeling_qwen4_moe.py",
+   "hits": {
+    "gemma_scale": [
+     94
+    ],
+    "param_float_operand": [
+     94
+    ],
+    "qk_norm_upcast": [
+     1355,
+     1355,
+     1814,
+     1814
+    ],
+    "act_upcast": [
+     91
+    ],
+    "rope_fp32_mul": [
+     1816,
+     1817
+    ]
+   },
+   "norm_class": true
+  },
+  "recurrent_gemma": {
+   "file": "modeling_recurrent_gemma.py",
+   "hits": {
+    "gemma_scale": [
+     58
+    ],
+    "param_float_operand": [
+     58
+    ],
+    "act_upcast": [
+     55
+    ]
+   },
+   "norm_class": true
+  },
+  "rwkv": {
+   "file": "modeling_rwkv.py",
+   "hits": {
+    "qk_norm_upcast": [
+     84
+    ],
+    "act_upcast": [
+     137
+    ]
+   },
+   "norm_class": false
+  },
+  "sam2_video": {
+   "file": "modeling_sam2_video.py",
+   "hits": {
+    "qk_norm_upcast": [
+     841
+    ]
+   },
+   "norm_class": true
+  },
+  "sam3": {
+   "file": "modeling_sam3.py",
+   "hits": {
+    "qk_norm_upcast": [
+     500,
+     503
+    ]
+   },
+   "norm_class": false
+  },
+  "sam3_tracker_video": {
+   "file": "modeling_sam3_tracker_video.py",
+   "hits": {
+    "qk_norm_upcast": [
+     845
+    ]
+   },
+   "norm_class": true
+  },
+  "sam3_video": {
+   "file": "modeling_sam3_video.py",
+   "hits": {
+    "qk_norm_upcast": [
+     1206
+    ]
+   },
+   "norm_class": false
+  },
+  "seed_oss": {
+   "file": "modeling_seed_oss.py",
+   "hits": {
+    "rope_fp32_mul": [
+     115,
+     116
+    ]
+   },
+   "norm_class": true
+  },
+  "sew": {
+   "file": "modeling_sew.py",
+   "hits": {
+    "qk_norm_upcast": [
+     434
+    ]
+   },
+   "norm_class": false
+  },
+  "sew_d": {
+   "file": "modeling_sew_d.py",
+   "hits": {
+    "qk_norm_upcast": [
+     1098
+    ]
+   },
+   "norm_class": false
+  },
+  "slanet": {
+   "file": "modeling_slanet.py",
+   "hits": {
+    "qk_norm_upcast": [
+     174
+    ],
+    "act_upcast": [
+     174
+    ]
+   },
+   "norm_class": false
+  },
+  "slanext": {
+   "file": "modeling_slanext.py",
+   "hits": {
+    "qk_norm_upcast": [
+     582
+    ],
+    "act_upcast": [
+     582
+    ]
+   },
+   "norm_class": true
+  },
+  "smollm3": {
+   "file": "modeling_smollm3.py",
+   "hits": {
+    "rope_fp32_mul": [
+     123,
+     124
+    ]
+   },
+   "norm_class": true
+  },
+  "solar_open": {
+   "file": "modeling_solar_open.py",
+   "hits": {
+    "rope_fp32_mul": [
+     236,
+     237
+    ]
+   },
+   "norm_class": true
+  },
+  "speecht5": {
+   "file": "modeling_speecht5.py",
+   "hits": {
+    "act_upcast": [
+     1788
+    ]
+   },
+   "norm_class": false
+  },
+  "stablelm": {
+   "file": "modeling_stablelm.py",
+   "hits": {
+    "rope_fp32_mul": [
+     134,
+     135
+    ]
+   },
+   "norm_class": false
+  },
+  "starcoder2": {
+   "file": "modeling_starcoder2.py",
+   "hits": {
+    "rope_fp32_mul": [
+     98,
+     99
+    ]
+   },
+   "norm_class": false
+  },
+  "step3p7": {
+   "file": "modeling_step3p7.py",
+   "hits": {
+    "gemma_scale": [
+     507
+    ],
+    "param_float_operand": [
+     507
+    ],
+    "qk_norm_upcast": [
+     177,
+     177
+    ],
+    "act_upcast": [
+     504
+    ],
+    "rope_fp32_mul": [
+     179,
+     180
+    ]
+   },
+   "norm_class": true
+  },
+  "superpoint": {
+   "file": "modeling_superpoint.py",
+   "hits": {
+    "qk_norm_upcast": [
+     66
+    ]
+   },
+   "norm_class": false
+  },
+  "t5gemma": {
+   "file": "modeling_t5gemma.py",
+   "hits": {
+    "gemma_scale": [
+     74
+    ],
+    "param_float_operand": [
+     74
+    ],
+    "act_upcast": [
+     71
+    ],
+    "rope_fp32_mul": [
+     174,
+     175
+    ]
+   },
+   "norm_class": true
+  },
+  "t5gemma2": {
+   "file": "modeling_t5gemma2.py",
+   "hits": {
+    "gemma_scale": [
+     68
+    ],
+    "param_float_operand": [
+     68
+    ],
+    "act_upcast": [
+     65
+    ],
+    "rope_fp32_mul": [
+     183,
+     184
+    ]
+   },
+   "norm_class": true
+  },
+  "timesfm2_5": {
+   "file": "modeling_timesfm2_5.py",
+   "hits": {
+    "rope_fp32_mul": [
+     214,
+     215
+    ]
+   },
+   "norm_class": true
+  },
+  "ultrabert": {
+   "file": "modeling_ultrabert.py",
+   "hits": {
+    "rope_fp32_mul": [
+     154,
+     155
+    ]
+   },
+   "norm_class": true
+  },
+  "unispeech": {
+   "file": "modeling_unispeech.py",
+   "hits": {
+    "qk_norm_upcast": [
+     644
+    ],
+    "act_upcast": [
+     644
+    ]
+   },
+   "norm_class": true
+  },
+  "unispeech_sat": {
+   "file": "modeling_unispeech_sat.py",
+   "hits": {
+    "qk_norm_upcast": [
+     651
+    ],
+    "act_upcast": [
+     651
+    ]
+   },
+   "norm_class": true
+  },
+  "unlimited_ocr": {
+   "file": "modeling_unlimited_ocr.py",
+   "hits": {
+    "rope_fp32_mul": [
+     980,
+     981
+    ]
+   },
+   "norm_class": true
+  },
+  "vaultgemma": {
+   "file": "modeling_vaultgemma.py",
+   "hits": {
+    "gemma_scale": [
+     59
+    ],
+    "param_float_operand": [
+     59
+    ],
+    "act_upcast": [
+     56
+    ],
+    "rope_fp32_mul": [
+     110,
+     111
+    ]
+   },
+   "norm_class": true
+  },
+  "vibevoice": {
+   "file": "modeling_vibevoice.py",
+   "hits": {
+    "act_upcast": [
+     421
+    ]
+   },
+   "norm_class": true
+  },
+  "video_llama_3": {
+   "file": "modeling_video_llama_3.py",
+   "hits": {
+    "qk_norm_upcast": [
+     239,
+     239
+    ],
+    "rope_fp32_mul": [
+     241,
+     242
+    ]
+   },
+   "norm_class": false
+  },
+  "videomt": {
+   "file": "modeling_videomt.py",
+   "hits": {
+    "rope_fp32_mul": [
+     545
+    ]
+   },
+   "norm_class": false
+  },
+  "voxtral_realtime": {
+   "file": "modeling_voxtral_realtime.py",
+   "hits": {
+    "rope_fp32_mul": [
+     301,
+     302
+    ]
+   },
+   "norm_class": true
+  },
+  "wav2vec2": {
+   "file": "modeling_wav2vec2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     798
+    ],
+    "act_upcast": [
+     798
+    ]
+   },
+   "norm_class": true
+  },
+  "wav2vec2_conformer": {
+   "file": "modeling_wav2vec2_conformer.py",
+   "hits": {
+    "qk_norm_upcast": [
+     777
+    ],
+    "act_upcast": [
+     777
+    ]
+   },
+   "norm_class": false
+  },
+  "wavlm": {
+   "file": "modeling_wavlm.py",
+   "hits": {
+    "qk_norm_upcast": [
+     529
+    ],
+    "act_upcast": [
+     529
+    ]
+   },
+   "norm_class": true
+  },
+  "xcodec2": {
+   "file": "modeling_xcodec2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     720
+    ],
+    "act_upcast": [
+     720
+    ],
+    "rope_fp32_mul": [
+     188,
+     189
+    ]
+   },
+   "norm_class": true
+  },
+  "xlstm": {
+   "file": "modeling_xlstm.py",
+   "hits": {
+    "act_upcast": [
+     899,
+     970
+    ]
+   },
+   "norm_class": true
+  },
+  "youtu": {
+   "file": "modeling_youtu.py",
+   "hits": {
+    "rope_fp32_mul": [
+     200,
+     201
+    ]
+   },
+   "norm_class": true
+  },
+  "zamba": {
+   "file": "modeling_zamba.py",
+   "hits": {
+    "qk_norm_upcast": [
+     358
+    ],
+    "act_upcast": [
+     358
+    ],
+    "rope_fp32_mul": [
+     108,
+     109
+    ]
+   },
+   "norm_class": true
+  },
+  "zamba2": {
+   "file": "modeling_zamba2.py",
+   "hits": {
+    "qk_norm_upcast": [
+     580
+    ],
+    "act_upcast": [
+     580
+    ],
+    "rope_fp32_mul": [
+     166,
+     167
+    ]
+   },
+   "norm_class": true
+  }
+ }
+}
