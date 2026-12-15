@@ -560,8 +560,23 @@ def insert_ea_shuffle(graph: GraphLowering) -> None:
     A (buffer, EA) pair is shuffled once and the shuffle is shared by all the
     ops that read it. A consumer inside a loop gets its own shuffle, which joins
     the consumer's loops (see ``_loop_info_for_shuffle``).
+
+    Each wanted shuffle is first offered to ``ea_shuffle_optimize``
+    (config-gated, read at call time; the one gate applies every
+    technique): a mark whose source already has the target arrangement is
+    skipped, a fixed shuffle already inserted for the same (source, EA) in
+    the same loop nest is shared, and every other mark picks the cheapest
+    receive path -- the direct insertion or a flip of a cast in the
+    source's producing chain (shuffle the cast's input once and let the
+    conversion map land every buffer below it). The shuffles are therefore
+    inserted directly in their optimized form -- there is no
+    post-insertion cleanup pass.
     """
+    from . import ea_shuffle_optimize
+
     marked = _mark_mismatched_ea(graph)
+    optimizer = ea_shuffle_optimize.InsertionOptimizer(graph, marked)
+    ea_shuffle_optimize.begin_stats(marked)
     shuffles: dict[tuple, str] = {}
     for op, targets in marked:
         looped = is_looped(op)
@@ -570,12 +585,23 @@ def insert_ea_shuffle(graph: GraphLowering) -> None:
         for src, ea in targets.items():
             key = (src, ea, op.get_name() if looped else None)
             if key not in shuffles:
-                shuffle_buf = _insert_shuffle_op(graph, src, ea, op)
-                shuffles[key] = shuffle_buf.get_name()
-                term = _loop_info_for_shuffle(op, src, shuffle_buf)
-                if term is not None:
-                    moved_terms[src] = term
-            name_map[src] = shuffles[key]
+                resolved = optimizer.resolve(src, ea, op)
+                if resolved is not None:
+                    # A no-op mark or a sunk cast: the consumer keeps reading
+                    # the buffer it already reads (possibly re-laid-out), so
+                    # no redirect is needed for it.
+                    shuffles[key] = resolved
+                else:
+                    shuffle_buf = _insert_shuffle_op(graph, src, ea, op)
+                    shuffles[key] = shuffle_buf.get_name()
+                    term = _loop_info_for_shuffle(op, src, shuffle_buf)
+                    optimizer.note_inserted(
+                        src, ea, shuffle_buf.get_name(), op, fixed=term is None
+                    )
+                    if term is not None:
+                        moved_terms[src] = term
+            if shuffles[key] != src:
+                name_map[src] = shuffles[key]
         drop_loop_terms(op, moved_terms)
         redirect_computed_buffer_reads(
             op,
@@ -590,3 +616,4 @@ def insert_ea_shuffle(graph: GraphLowering) -> None:
             len(marked),
             len(shuffles),
         )
+    ea_shuffle_optimize.end_stats(graph)

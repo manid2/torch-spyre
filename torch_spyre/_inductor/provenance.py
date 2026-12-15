@@ -376,7 +376,12 @@ INTENTIONAL_PROVENANCE_REMAP_PASSES: frozenset[str] = frozenset()
 # Passes that intentionally delete pre-existing buffers without forwarding
 # their provenance. Other removals must leave the removed unit's origins and
 # history on at least one surviving carrier.
-INTENTIONAL_PROVENANCE_REMOVAL_PASSES = frozenset({"deadcode_elimination"})
+# The EA-shuffle optimizer's rewrites run inside the insert_ea_shuffle pass
+# and forward provenance records under the "optimize_shuffling" name (its
+# redirects and decompositions name that pass), so that spelling is exempt.
+INTENTIONAL_PROVENANCE_REMOVAL_PASSES = frozenset(
+    {"deadcode_elimination", "optimize_shuffling"}
+)
 
 # Warn at most once per pass name per compile to avoid log spam. Reset by the
 # Spyre pass pipelines at the start of each run via reset_provenance_warnings().

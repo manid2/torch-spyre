@@ -633,7 +633,11 @@ class CustomPreSchedulingPasses:
             # stage that is actually tiled out of its loop -- a wrong
             # answer, not a crash.
             insert_restickify,
-            # Insert shuffle nodes to apply or restore element arrangement.
+            # Insert shuffle nodes to apply or restore element arrangement,
+            # then remove, merge or cheapen those shuffles inside the same
+            # pass (flag-gated experiment; the gate is read at call time so
+            # config.patch can toggle it per compile, which the A/B
+            # benchmark relies on).
             insert_ea_shuffle,
             validate_no_restickify_on_mutation_targets,
             enforce_indirect_access_layout,

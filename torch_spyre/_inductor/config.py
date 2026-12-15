@@ -374,6 +374,19 @@ frontend_only: bool = os.getenv("TORCH_SPYRE_FRONTEND_ONLY", "0").lower() in (
     "yes",
 )
 
+# EA-shuffle optimizer (ea_shuffle_optimize.py): skip, share or cheapen the
+# shuffles insert_ea_shuffle would insert, deciding at insertion time rather
+# than one operand at a time. One switch applies every technique (no-op
+# marks, duplicate sharing, and the minimum-count choice among the direct
+# insertion and the chain flips). Off by default while its benefit is being
+# measured (tools/frontend_timing/bench_ea_shuffle.py --optimize-shuffling);
+# a compile with it on produces different code, so it must stay a cache key.
+optimize_shuffling: bool = os.getenv("TORCH_SPYRE_OPTIMIZE_SHUFFLING", "0").lower() in (
+    "1",
+    "true",
+    "yes",
+)
+
 # Predicted-runtime reporting from the analytical cost model (cost_model.py,
 # cost_model_pass.py).  NOT related to work_division.cost_model_matmul_division,
 # which is a separate model used to choose a matmul work division.
